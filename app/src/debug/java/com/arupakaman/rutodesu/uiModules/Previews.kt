@@ -3,10 +3,16 @@ package com.arupakaman.rutodesu.uiModules
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.arupakaman.rutodesu.R
 import com.arupakaman.rutodesu.uiModules.about.AboutScreen
 import com.arupakaman.rutodesu.uiModules.home.HomeScreen
@@ -56,7 +62,11 @@ private fun PreviewHome(mode: ThemeMode, verdict: Verdict, isDrawerOpen: Boolean
                     listOf(InfoAction(R.string.title_get_more_info) {})
                 } else {
                     listOf(InfoAction(R.string.action_copy) {}, InfoAction(R.string.title_share) {})
-                }
+                },
+            explanation = if (moreInfo) stringResource(verdict.explanation) else null,
+            banner = {
+                if (moreInfo) Box(Modifier.padding(it).fillMaxWidth().height(60.dp).background(Color.Gray))
+            }
         )
     }
 
@@ -79,6 +89,10 @@ private fun HomeLightUnchecked() = PreviewHome(ThemeMode.LIGHT, Verdict.UNCHECKE
 @Preview
 @Composable
 private fun HomeLightNotRootedFree() = PreviewHome(ThemeMode.LIGHT, Verdict.NOT_ROOTED, moreInfo = true)
+
+@Preview(widthDp = 800, heightDp = 360)
+@Composable
+private fun HomeLandscapeFree() = PreviewHome(ThemeMode.LIGHT, Verdict.ROOTED, moreInfo = true)
 
 @Preview
 @Composable
