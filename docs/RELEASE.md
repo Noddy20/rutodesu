@@ -2,7 +2,7 @@
 
 ## Versions
 
-`versionCode` is `major * 10000 + minor * 100 + patch`, so 2.0.0 is 20000. It has to be higher than anything already uploaded to Play.
+Raise `versionCode` by one for every release. 1.0.1 was 2 and 2.0.0 is 3. Name the changelogs in `fastlane/metadata/android` after it, such as `3.txt`.
 
 ## Google Play
 
@@ -77,7 +77,7 @@ Repo: https://github.com/Noddy20/rutodesu.git
 
 Builds:
   - versionName: 2.0.0
-    versionCode: 20000
+    versionCode: 3
     commit: v2.0.0
     subdir: app
     gradle:
@@ -87,7 +87,7 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 CurrentVersion: 2.0.0
-CurrentVersionCode: 20000
+CurrentVersionCode: 3
 ```
 
 F-Droid signs with its own key and shares the application id with the free Play version, so people can't update from one to the other without reinstalling.
