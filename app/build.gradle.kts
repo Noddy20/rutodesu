@@ -34,8 +34,7 @@ android {
         applicationId = "com.arupakaman.rutodesu"
         minSdk = 24
         targetSdk = 37
-        // major * 10000 + minor * 100 + patch. Play already has 1.0.1.
-        versionCode = 20000
+        versionCode = 3
         versionName = "2.0.0"
     }
 
