@@ -65,4 +65,8 @@
     <string name="msg_attestation_unsupported">非対応</string>
     <string name="action_copy">コピー</string>
     <string name="msg_report_copied">レポートをコピーしました</string>
+
+    <string name="msg_explain_unchecked">「チェック」をタップすると、suファイル、root管理アプリ、カーネルのrootツール、システムの変更を調べます。</string>
+    <string name="msg_explain_rooted">以下の項目で、ルート化の形跡が見つかりました。root権限を得たアプリは、他のアプリのデータも含め、端末を完全に操作できます。ご自身でルート化していない場合は、原因がわかるまで個人情報を扱う用途には使わないでください。</string>
+    <string name="msg_explain_not_rooted">以下のどの項目でも、ルート化の形跡は見つかりませんでした。ただし、検出を逃れるrootツールもあるため、完全に否定できるアプリはありません。</string>
 </resources>

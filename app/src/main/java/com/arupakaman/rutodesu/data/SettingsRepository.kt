@@ -17,14 +17,13 @@ import kotlinx.coroutines.flow.map
 /** Preferences file used by version 1.x. */
 internal const val LEGACY_PREFS = "RutodesuSharedPrefs"
 
-// Same key names as version 1.x, so its values carry over.
+// Same key name as version 1.x, so its value carries over.
 private val THEME = intPreferencesKey("selectedThemeMode")
-private val CHECK_COUNT = intPreferencesKey("checkRootCount")
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(
     name = "settings",
     produceMigrations = { context ->
-        listOf(SharedPreferencesMigration(context, LEGACY_PREFS, setOf(THEME.name, CHECK_COUNT.name)))
+        listOf(SharedPreferencesMigration(context, LEGACY_PREFS, setOf(THEME.name)))
     }
 )
 
@@ -38,12 +37,5 @@ class SettingsRepository(context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[THEME] = mode.id }
-    }
-
-    /** Counts one root check and returns how many there have been since [resetCheckCount]. */
-    suspend fun countCheck(): Int = store.edit { it[CHECK_COUNT] = (it[CHECK_COUNT] ?: 0) + 1 }[CHECK_COUNT] ?: 0
-
-    suspend fun resetCheckCount() {
-        store.edit { it[CHECK_COUNT] = 0 }
     }
 }

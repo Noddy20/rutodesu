@@ -9,7 +9,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,14 +59,20 @@ import com.arupakaman.rutodesu.uiModules.theme.RutodesuTheme
 import com.arupakaman.rutodesu.uiModules.theme.TextStyles
 
 /** What the check found, or that it has not run yet. */
-enum class Verdict { UNCHECKED, ROOTED, NOT_ROOTED }
+enum class Verdict(@StringRes val explanation: Int) {
+    UNCHECKED(R.string.msg_explain_unchecked),
+    ROOTED(R.string.msg_explain_rooted),
+    NOT_ROOTED(R.string.msg_explain_not_rooted)
+}
 
 /** An underlined link beside the "information" title. */
 data class InfoAction(@StringRes val label: Int, val onClick: () -> Unit)
 
 /**
  * @param actions shown once a check has finished.
- * @param banner ad shown over the bottom of the artwork; empty in ad-free versions.
+ * @param explanation what the verdict means, shown above [rows].
+ * @param banner ad shown in its own space once a check has finished, away from every button. It must apply the
+ * given spacing itself, so that nothing is left behind when there is no ad.
  */
 @Composable
 fun HomeScreen(
@@ -77,15 +82,20 @@ fun HomeScreen(
     onCheck: () -> Unit,
     actions: List<InfoAction>,
     modifier: Modifier = Modifier,
-    banner: @Composable () -> Unit = {}
+    explanation: String? = null,
+    banner: @Composable (spacing: PaddingValues) -> Unit = {}
 ) {
+    val isChecked = verdict != Verdict.UNCHECKED
     BoxWithConstraints(modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.TopCenter) {
         if (maxWidth > maxHeight) {
             Row(Modifier.widthIn(max = 1100.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Artwork(Modifier.weight(1f).fillMaxHeight(), banner)
                 Column(Modifier.weight(1f)) {
-                    Results(verdict, rows, actions, Modifier.weight(1f))
-                    CheckButton(isChecked = verdict != Verdict.UNCHECKED, isChecking, onCheck)
+                    Artwork(Modifier.weight(1f).fillMaxWidth())
+                    if (isChecked) banner(PaddingValues(top = 10.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Results(verdict, explanation, rows, actions, Modifier.weight(1f))
+                    CheckButton(isChecked, isChecking, onCheck)
                 }
             }
         } else {
@@ -102,6 +112,7 @@ fun HomeScreen(
                     // Lets a drag that starts outside the list fold the artwork too.
                     .scrollable(rememberScrollableState { 0f }, Orientation.Vertical)
             ) {
+                if (isChecked) banner(PaddingValues(bottom = 10.dp))
                 Artwork(
                     Modifier
                         .fillMaxWidth()
@@ -111,12 +122,11 @@ fun HomeScreen(
                             val visible = (full * (1 - collapsing.fraction)).toInt()
                             layout(placeable.width, visible) { placeable.place(0, visible - full) }
                         }
-                        .graphicsLayer { alpha = 1 - collapsing.fraction },
-                    banner
+                        .graphicsLayer { alpha = 1 - collapsing.fraction }
                 )
                 Spacer(Modifier.height(10.dp))
-                Results(verdict, rows, actions, Modifier.weight(1f))
-                CheckButton(isChecked = verdict != Verdict.UNCHECKED, isChecking, onCheck)
+                Results(verdict, explanation, rows, actions, Modifier.weight(1f))
+                CheckButton(isChecked, isChecking, onCheck)
             }
         }
         if (isChecking) {
@@ -126,20 +136,23 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Artwork(modifier: Modifier, banner: @Composable () -> Unit) {
-    Box(modifier) {
-        Image(
-            painter = painterResource(R.drawable.img_ruto_art),
-            contentDescription = stringResource(R.string.cont_desc_ruto_art_home),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
-        )
-        Box(Modifier.align(Alignment.BottomCenter)) { banner() }
-    }
+private fun Artwork(modifier: Modifier) {
+    Image(
+        painter = painterResource(R.drawable.img_ruto_art),
+        contentDescription = stringResource(R.string.cont_desc_ruto_art_home),
+        contentScale = ContentScale.Crop,
+        modifier = modifier.clip(RoundedCornerShape(10.dp))
+    )
 }
 
 @Composable
-private fun Results(verdict: Verdict, rows: List<InfoRow>, actions: List<InfoAction>, modifier: Modifier = Modifier) {
+private fun Results(
+    verdict: Verdict,
+    explanation: String?,
+    rows: List<InfoRow>,
+    actions: List<InfoAction>,
+    modifier: Modifier = Modifier
+) {
     val palette = RutodesuTheme.palette
     Column(modifier) {
         SectionTitle(stringResource(R.string.title_result))
@@ -177,6 +190,9 @@ private fun Results(verdict: Verdict, rows: List<InfoRow>, actions: List<InfoAct
                 .clip(RoundedCornerShape(5.dp))
                 .background(palette.block)
         ) {
+            if (explanation != null) {
+                item { Text(explanation, Modifier.padding(10.dp), palette.text, style = TextStyles.small) }
+            }
             items(rows) { (name, value) ->
                 Text(
                     text = buildAnnotatedString {

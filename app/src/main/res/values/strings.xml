@@ -121,4 +121,9 @@
     <string name="msg_attestation_unsupported">not supported</string>
     <string name="action_copy">copy</string>
     <string name="msg_report_copied">report copied</string>
+
+    <string name="title_su" translatable="false">su</string>
+    <string name="msg_explain_unchecked">Tap check to look for su files, root management apps, kernel root tools and changes to the system.</string>
+    <string name="msg_explain_rooted">At least one sign of root was found below. Root gives apps full control over the device, including the data of other apps. If you did not root it yourself, find out who did before using it for anything private.</string>
+    <string name="msg_explain_not_rooted">None of the checks below found a sign of root. Some root tools are good at hiding, so no app can rule it out completely.</string>
 </resources>

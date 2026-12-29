@@ -87,10 +87,7 @@ class ActivityHome : AppCompatActivity() {
             verdict = verdict,
             isChecking = state.isChecking,
             rows = rows,
-            onCheck = {
-                viewModel.check()
-                ads.onRootCheck()
-            },
+            onCheck = viewModel::check,
             actions = if (BuildConfig.isAdsOn) {
                 listOf(
                     InfoAction(R.string.title_get_more_info) { openAppInStore(getString(R.string.pro_package_name)) }
@@ -101,7 +98,8 @@ class ActivityHome : AppCompatActivity() {
                     InfoAction(R.string.title_share) { shareReport(reportText(verdict, rows)) }
                 )
             },
-            banner = { BannerAd(ads) }
+            explanation = if (BuildConfig.isAdsOn) stringResource(verdict.explanation) else null,
+            banner = { BannerAd(ads, it) }
         )
     }
 
